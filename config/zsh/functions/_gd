@@ -1,0 +1,23 @@
+#compdef gd
+
+local -i arg=2 ret=1
+local -a names
+local name expl
+
+if (( CURRENT > 2 )) && [[ $words[2] == (-a|-l|-e) ]]; then
+  return 1
+fi
+
+while (( arg < CURRENT )) && [[ $words[arg] == -[qsLP]## ]]; do
+  (( ++arg ))
+done
+
+if (( arg == CURRENT )) && [[ $PREFIX != (*/*|-*) ]]; then
+  for name in "${(@f)$(gd -l)}"; do
+    [[ -n $name && ! -d $name ]] && names+=("$name")
+  done
+  (( $#names )) && _wanted bookmarks expl 'bookmark' compadd -a names && ret=0
+fi
+
+_cd "$@" && ret=0
+return ret

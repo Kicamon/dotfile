@@ -1,0 +1,86 @@
+# Autoloaded by zshrc. Keep the caller's cd options and directory stack.
+setopt localoptions extendedglob
+
+local file=$HOME/.local/state/zsh_jump_list
+local op=${1-} key=${argv[-1]-}
+case $op in
+  -a|-e)
+    zmodload -F zsh/files b:zf_mkdir b:zf_mv b:zf_rm || return
+    [[ -d ${file:h} ]] || zf_mkdir -p -- "${file:h}" || return
+    if [[ $op == -e ]]; then
+      "${EDITOR:-vi}" "$file"
+      return
+    fi
+
+    key=${2:-${PWD:t}}
+    if (( $# > 2 )) || [[ -z $key || $key == (*[[:space:]]*|-*|+<->) ]]; then
+      print -u2 -r -- 'gd: 请用 gd -a 名称 指定不含空白且不与 cd 参数冲突的书签名'
+      return 1
+    fi
+    if [[ $PWD == *$'\n'* ]]; then
+      print -u2 -r -- 'gd: 无法保存包含换行符的路径'
+      return 1
+    fi
+    ;;
+  -l) ;;
+  *)
+    # Only a single operand after native cd flags can be a bookmark.
+    local -i i=1
+    while [[ ${argv[i]-} == -[qsLP]## ]]; do
+      (( ++i ))
+    done
+    if (( i != $# )) || [[ -z $key || $key == (-*|+<->) || -d $key ]]; then
+      builtin cd "$@"
+      return
+    fi
+    local base
+    for base in "${cdpath[@]}"; do
+      if [[ -n $base && -d $base/$key ]]; then
+        builtin cd "$@"
+        return
+      fi
+    done
+    ;;
+esac
+
+# Keep the original lines for edits, including temporarily unavailable paths.
+local -a rows
+local -A bookmarks
+local row name dir
+if [[ -s $file ]]; then
+  rows=("${(@f)$(<"$file")}") || return
+  for row in "${rows[@]}"; do
+    name=${row%%[[:blank:]]*}
+    dir=${row##"$name"[[:blank:]]#}
+    [[ -n $name && -n $dir ]] && bookmarks[$name]=$dir
+  done
+fi
+
+case $op in
+  -l)
+    for key in "${(@ok)bookmarks}"; do
+      [[ -d ${bookmarks[$key]} ]] && print -r -- "$key"
+    done
+    return 0
+    ;;
+  -a)
+    if (( ${+bookmarks[$key]} )); then
+      local answer
+      read -r "answer?::${key} 已存在，是否覆盖？[y/N] " || return 1
+      [[ $answer == [yY] ]] || return 1
+      rows=("${(@)rows:#"$key"[[:blank:]]*}")
+    fi
+
+    # Replace atomically so a failed write cannot truncate the bookmark file.
+    local tmp=$file.$$.$RANDOM
+    setopt noclobber
+    print -rl -- "${rows[@]}" "$key $PWD" > "$tmp" || return 1
+    zf_mv -f -- "$tmp" "$file" || { zf_rm -f -- "$tmp"; return 1; }
+    ;;
+  *)
+    if (( ${+bookmarks[$key]} )); then
+      argv[-1]=${bookmarks[$key]}
+    fi
+    builtin cd "$@"
+    ;;
+esac

@@ -7,4 +7,11 @@ export XDG_STATE_HOME="$HOME/.local/state"
 export EDITOR=/usr/bin/nvim
 export TERMINAL=kitty
 export WEBKIT_DISABLE_COMPOSITING_MODE=1
+export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.local/share/npm/bin:$PATH"
+
+# Go 缓存统一放到 ~/.cache（模块缓存 + 编译缓存）
+export GOPATH="$HOME/.local/share/go"
+export GOMODCACHE="$HOME/.cache/go/mod"
+export GOCACHE="$HOME/.cache/go/build"
+export GOBIN="$HOME/.local/bin"

@@ -15,6 +15,8 @@ zinit light zsh-users/zsh-autosuggestions
 zinit light jeffreytse/zsh-vi-mode
 zinit light Aloxaf/fzf-tab
 
+fpath=("$HOME/.config/zsh/functions" $fpath)
+autoload -Uz gd
 autoload -U compinit && compinit
 
 HISTSIZE=5000
@@ -69,3 +71,4 @@ alias tp='trash-put'
 alias tl='trash-list | grep $(pwd)'
 alias tr='trash-restore'
 alias vi='/usr/bin/vim'
+alias bt='aria2c'

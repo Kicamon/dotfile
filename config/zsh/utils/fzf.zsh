@@ -1,8 +1,8 @@
 export FZF_DEFAULT_OPTS="--preview '~/.config/zsh/utils/file_preview {}'"
 export FZF_DEFAULT_COMMAND="fd --exclude={.git,.idea,.vscode,.sass-cache,node_modules,build,dist,vendor} --type f"
 
-zstyle ':fzf-tab:complete:cd:*' query-string input
-zstyle ':fzf-tab:complete:gd:*' fzf-preview '~/.config/zsh/utils/file_preview ${realpath} ${word}'
+zstyle ':fzf-tab:complete:(cd|gd):*' query-string input
+zstyle ':fzf-tab:complete:gd:*' fzf-preview '~/.config/zsh/utils/file_preview "${realpath:-$word}" -gd'
 zstyle ':fzf-tab:*' group-colors $'\033[15m' $'\033[14m' $'\033[33m' $'\033[35m' $'\033[15m' $'\033[14m' $'\033[33m' $'\033[35m'
 zstyle ':fzf-tab:*' prefix ''
 zstyle ':fzf-tab:complete:(kill|ps):argument-rest' fzf-preview '[ "$group" = "process ID" ] && ps --pid=$word -o cmd --no-headers -w -w'

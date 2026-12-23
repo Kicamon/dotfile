@@ -202,3 +202,9 @@ image/x-xcursor=org.xfce.ristretto.desktop
 image/x-xfig=org.xfce.ristretto.desktop
 image/x-xpixmap=org.xfce.ristretto.desktop
 image/x-xwindowdump=org.xfce.ristretto.desktop
+x-scheme-handler/clash-verge=clash-verge.desktop;
+x-scheme-handler/popo=popo.desktop
+
+[Added Associations]
+x-scheme-handler/clash=clash-verge.desktop;
+x-scheme-handler/clash-verge=clash-verge.desktop;
